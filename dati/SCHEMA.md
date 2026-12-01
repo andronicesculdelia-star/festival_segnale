@@ -63,3 +63,11 @@ erDiagram
         string immagine\_alt
         int sede\_id FK
     }
+## Aggiornamento e pubblicazione
+
+Gli eventi e le sedi sono contenuti in un foglio Google pubblicato sul web in formato CSV. Il foglio contiene le schede `eventi` e `sedi`, con gli stessi campi dei rispettivi file JSON.
+
+Per aggiornare i dati, si modificano le celle del foglio Google. Il sito legge i dati dagli indirizzi CSV pubblicati; per cambiare un evento o una sede non occorrono modifiche al codice né un commit.
+
+La pubblicazione rende i dati leggibili da chiunque abbia l’indirizzo. I file JSON nella repository possono restare come copie, ma la pagina Programma non li usa più.
+Nel CSV i valori vengono letti dal sito come testo, compresi `id` e `sede_id`. Il sito confronta quindi gli ID come testo, ad esempio `"1"` con `"1"`.

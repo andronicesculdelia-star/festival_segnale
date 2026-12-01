@@ -1,3 +1,9 @@
+const indirizzoEventi =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzJ2Bca3BJYIwN3wkIp12804ieI4ixY6uPiwAMCQxXgCC88CkJITn1DIG-CpR4dNY_HrCb0Rnw4nCV/pub?gid=1097088755&single=true&output=csv";
+
+const indirizzoSedi =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzJ2Bca3BJYIwN3wkIp12804ieI4ixY6uPiwAMCQxXgCC88CkJITn1DIG-CpR4dNY_HrCb0Rnw4nCV/pub?gid=798106170&single=true&output=csv";
+
 const contenitoreEventi = document.querySelector("#event-grid");
 
 function creaElemento(tag, testo, classe) {
@@ -23,6 +29,7 @@ function formattaData(data) {
 }
 
 function creaScheda(evento, sedi) {
+  // Nel CSV i valori, compresi gli ID, arrivano come testo.
   const sede = sedi.find((elemento) => elemento.id === evento.sede_id);
 
   const scheda = document.createElement("article");
@@ -68,28 +75,36 @@ function creaScheda(evento, sedi) {
   return scheda;
 }
 
+async function leggiCSV(indirizzo) {
+  const risposta = await fetch(indirizzo);
+
+  if (!risposta.ok) {
+    throw new Error("Non è stato possibile leggere un foglio pubblicato.");
+  }
+
+  const testo = await risposta.text();
+  const risultato = Papa.parse(testo, {
+    header: true,
+    skipEmptyLines: true
+  });
+
+  if (risultato.errors.length > 0) {
+    throw new Error("Il CSV contiene un errore di lettura.");
+  }
+
+  return risultato.data;
+}
+
 async function caricaProgramma() {
   try {
-    const [rispostaEventi, rispostaSedi] = await Promise.all([
-      fetch("dati/eventi.json"),
-      fetch("dati/sedi.json")
-    ]);
-
-    if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error("Uno o più file JSON non sono stati trovati.");
-    }
-
     const [eventi, sedi] = await Promise.all([
-      rispostaEventi.json(),
-      rispostaSedi.json()
+      leggiCSV(indirizzoEventi),
+      leggiCSV(indirizzoSedi)
     ]);
-
-    if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
-      throw new Error("I file JSON non contengono elenchi validi.");
-    }
 
     if (eventi.length === 0) {
-      contenitoreEventi.textContent = "Al momento non ci sono eventi in programma.";
+      contenitoreEventi.textContent =
+        "Al momento non ci sono eventi in programma.";
       return;
     }
 
@@ -100,7 +115,7 @@ async function caricaProgramma() {
     });
   } catch (errore) {
     contenitoreEventi.textContent =
-      "Non è stato possibile caricare il programma. Controlla che i file JSON siano presenti e validi.";
+      "Il programma non è disponibile. Riprova più tardi.";
     console.error("Errore nel caricamento del programma:", errore);
   }
 }
